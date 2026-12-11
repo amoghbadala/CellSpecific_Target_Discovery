@@ -1,38 +1,42 @@
 # Computational Discovery of Cell-Type-Enriched Targets for Precision Gene Editing
 
-## Project overview
+## Project Overview
 
-This project uses public human peripheral blood mononuclear cell (PBMC) single-cell RNA-sequencing data to explore genes enriched in immune-cell populations. The exploratory analysis prioritises **FCER1A** as a candidate associated with a small dendritic-like cell cluster and compares it with **CLEC10A** and **CD1C**. It also examines publicly available regulatory annotations for the FCER1A locus using ENCODE SCREEN.
+This project uses publicly available human peripheral blood mononuclear cell (PBMC) single-cell RNA sequencing data to explore genes enriched in specific immune-cell populations.
+
+The analysis prioritises **FCER1A** as an exploratory candidate associated with a small dendritic-like cell cluster and compares its expression with **CLEC10A** and **CD1C**. It also investigates publicly available regulatory annotations around the FCER1A genomic locus using ENCODE SCREEN.
 
 **This is an exploratory computational prioritisation study. It does not demonstrate cell-specific promoter activity, delivery specificity, editing specificity, or therapeutic efficacy.**
 
 ## Dataset
 
-- **Source:** 10x Genomics, PBMC 3K
+- **Source:** 10x Genomics – PBMC 3K
 - **Input:** Filtered gene-expression matrix (`matrix.mtx`, `genes.tsv`, `barcodes.tsv`)
-- **Data type:** Processed count matrix, not raw FASTQ
-- **Reference:** Human genome build associated with the supplied 10x matrix (hg19)
-- **Download:** <https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz>
+- **Data type:** Processed count matrix, not raw FASTQ sequencing reads
+- **Genome reference:** hg19
+- **Download:** [10x Genomics PBMC 3K filtered gene-expression matrix](https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz)
 
-See [`data/README.md`](data/README.md) for data provenance and download instructions.
+See [`data/README.md`](data/README.md) for dataset provenance and download instructions.
 
-## Analysis workflow
+## Analysis Workflow
 
-1. Load the filtered 10x matrix into Seurat.
+1. Load the filtered 10x Genomics matrix into Seurat.
 2. Perform quality control and filter low-quality cells.
-3. Normalise expression, identify variable features, scale data and run PCA.
-4. Construct a neighbour graph, cluster cells and visualise them with UMAP.
+3. Normalise expression, identify variable features, scale data and perform PCA.
+4. Construct a nearest-neighbour graph, cluster cells and visualise them using UMAP.
 5. Identify cluster marker genes and inspect canonical immune-cell markers.
-6. Assign provisional broad cell-type labels using marker expression.
-7. Rank exploratory cluster-enriched genes using adjusted significance, detection fractions and log fold change.
-8. Compare FCER1A, CLEC10A and CD1C expression across the annotated groups.
-9. Review regulatory annotations around FCER1A in ENCODE SCREEN.
+6. Assign provisional cell-type labels based on marker expression.
+7. Identify exploratory cluster-enriched genes using adjusted significance, detection fractions and log fold change.
+8. Compare FCER1A, CLEC10A and CD1C expression across annotated cell groups.
+9. Investigate regulatory annotations around FCER1A using ENCODE SCREEN.
 
-## Main exploratory findings
+## Main Exploratory Findings
 
-The analysis retained **2,638 cells** after the selected quality-control filters and identified **9 clusters**. A small cluster of **32 cells** was provisionally labelled dendritic-like based on marker expression.
+After the selected quality-control filters, **2,638 cells** were retained and **9 clusters** were identified.
 
-In that cluster, the reported proportions of cells expressing the selected genes were:
+One cluster containing **32 cells** was provisionally annotated as dendritic-like based on marker expression.
+
+The proportion of cells expressing the three selected candidate genes in this cluster was:
 
 | Gene | Dendritic-like cells expressing gene |
 |---|---:|
@@ -40,54 +44,85 @@ In that cluster, the reported proportions of cells expressing the selected genes
 | CLEC10A | 68.8% |
 | CD1C | 56.2% |
 
-FCER1A is therefore treated as the lead exploratory candidate, with CLEC10A and CD1C as comparators. These percentages are based on only 32 provisionally annotated cells and should not be interpreted as robust population-wide estimates.
+FCER1A showed the highest proportion of expressing cells among these three candidates and was therefore prioritised for further exploratory investigation. CLEC10A and CD1C were retained as comparators.
 
-## Regulatory annotation: interpretation
+These results are based on only 32 provisionally annotated cells and should not be interpreted as robust population-wide estimates.
 
-ENCODE SCREEN lists promoter-class candidate cis-regulatory elements at the FCER1A locus. The inspected chromatin evidence was mixed across immune biosamples and did **not** establish dendritic-cell-specific promoter activity. Aggregate maximum scores are not cell-type-specific measurements; individual biosample signals are not direct measures of promoter specificity. See [`docs/regulatory_evidence_FCER1A.md`](docs/regulatory_evidence_FCER1A.md).
+## Regulatory Annotation: FCER1A
 
-## Repository structure
+ENCODE SCREEN identifies promoter-class candidate cis-regulatory elements at the FCER1A locus.
+
+The inspected chromatin evidence was mixed across immune-cell biosamples and did not establish dendritic-cell-specific promoter activity.
+
+Aggregate maximum scores are not cell-type-specific measurements, and individual biosample signals do not independently demonstrate promoter specificity.
+
+Further regulatory analysis and experimental validation would be required before making claims about cell-specific promoter function.
+
+See [`docs/regulatory_evidence_FCER1A.md`](docs/regulatory_evidence_FCER1A.md) for the investigation details.
+
+## Repository Structure
 
 ```text
-CellSpecific_Target_Discovery/
+cell-specific-target-discovery/
+│
 ├── README.md
 ├── CITATION.cff
 ├── .gitignore
-├── scripts/                 # Analysis scripts (add the scripts used in this study)
-├── data/README.md           # Dataset provenance; raw data are downloaded separately
-├── results/
-│   ├── plots/               # Figures generated by the analysis
-│   └── tables/              # CSV result tables
+├── session_info.txt
+│
+├── data/
+│   └── README.md
+│
 ├── docs/
 │   └── regulatory_evidence_FCER1A.md
-└── session_info.txt         # R/package versions used (add this file)
+│
+├── scripts/
+│   └── complete.script
+│
+└── results/
+    ├── plots/
+    │   └── 9 PDF figures
+    ├── tables/
+    │   └── 6 CSV result tables
+    └── Cell_Specific_Target_Discovery.xlsx
 ```
 
-## Reproducing the analysis
+The raw dataset and intermediate Seurat objects are not included in the repository. The dataset can be downloaded separately using the link above.
 
-The analysis was performed in R using Seurat and supporting packages. To reproduce it:
+## Reproducing the Analysis
+
+The analysis was performed in R using Seurat and supporting packages.
+
+To reproduce the analysis:
 
 1. Install R and RStudio.
-2. Download and extract the 10x PBMC 3K filtered matrix using the link in `data/README.md`.
-3. Install the packages listed in the analysis script(s).
-4. Run the scripts in numerical order from the project root, following any path instructions in each script.
+2. Download and extract the 10x Genomics PBMC 3K filtered matrix.
+3. Install the R packages required by `scripts/complete.script`.
+4. Open the script in RStudio.
+5. Set the working directory to the project root and follow the script's execution instructions.
 
-The scripts and exact package versions must be included in this repository before describing the workflow as fully reproducible. Output files alone are not sufficient for independent reproduction.
+The `session_info.txt` file records the R and package environment used for the analysis.
+
+Independent reproduction has not yet been verified on a clean environment.
 
 ## Limitations
 
-- The dataset is a small, processed PBMC 3K dataset, not raw sequencing data.
-- Cell identities were assigned provisionally from marker expression; no independent reference-based annotation has been reported here.
-- The dendritic-like group contains only 32 cells, so its expression percentages are sensitive to individual cells and sampling.
-- Expression enrichment is not equivalent to promoter specificity or cell-specific gene-editing activity.
+- The dataset is a relatively small, processed PBMC 3K dataset rather than raw sequencing data.
+- Cell identities were assigned provisionally using marker expression; independent reference-based annotation has not been performed.
+- The dendritic-like cluster contains only 32 cells, making expression estimates sensitive to individual cells and sampling.
+- Gene-expression enrichment does not establish promoter specificity or cell-specific gene-editing activity.
 - The ENCODE SCREEN evidence reviewed for FCER1A is mixed and does not establish dendritic-cell-specific regulatory activity.
-- The candidate-ranking thresholds and score are exploratory, not a validated target-selection method.
-- Independent datasets, stronger cell-type annotation, regulatory-element validation and experimental testing are required before biological or therapeutic conclusions can be made.
+- Candidate-ranking thresholds and the specificity score are exploratory and have not been experimentally validated.
+- Independent datasets, stronger cell-type annotation, regulatory-element validation and experimental testing are needed before biological or therapeutic conclusions can be made.
 
-## Status
+## Project Status
 
-Exploratory analysis completed; repository packaging and reproducibility documentation in progress.
+Exploratory single-cell RNA-seq analysis, candidate prioritisation, regulatory annotation review and GitHub repository packaging completed.
+
+Further validation and independent reproducibility testing remain future steps.
 
 ## Acknowledgements
 
-Data are from the 10x Genomics PBMC 3K public dataset. Regulatory annotations were reviewed using ENCODE SCREEN. Please consult and cite the original dataset and resource documentation when reusing these data.
+The expression dataset was obtained from the publicly available 10x Genomics PBMC 3K resource. Regulatory annotations were investigated using ENCODE SCREEN.
+
+Please consult and cite the original dataset and resource documentation when reusing these data.
