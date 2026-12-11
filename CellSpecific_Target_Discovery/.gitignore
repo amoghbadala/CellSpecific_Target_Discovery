@@ -1,0 +1,15 @@
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+*.RData
+*.rds
+*.RDS
+*.tar.gz
+*.fastq
+*.fastq.gz
+*.bam
+*.bai
+*.h5
+.DS_Store
+Thumbs.db
